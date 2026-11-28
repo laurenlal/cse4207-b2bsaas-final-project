@@ -4,7 +4,7 @@
     {
       "productId": "sony-wh1000xm5",
       "productName": "Sony WH-1000XM5 Wireless Headphones",
-      "searchQuery": "Sony WH-1000XM5 wireless headphones",
+      "searchQuery": "Sony WH-1000XM5",
       "mustInclude": ["wh-1000xm5"],
       "minPrice": 150,
       "maxPrice": 500,
@@ -20,7 +20,7 @@
     {
       "productId": "airpods-pro-2",
       "productName": "Apple AirPods Pro (2nd Generation)",
-      "searchQuery": "Apple AirPods Pro 2nd generation",
+      "searchQuery": "Apple AirPods Pro 2",
       "mustInclude": ["airpods pro"],
       "minPrice": 120,
       "maxPrice": 350,
@@ -34,8 +34,8 @@
     {
       "productId": "switch-oled",
       "productName": "Nintendo Switch OLED Model",
-      "searchQuery": "Nintendo Switch OLED model console",
-      "mustInclude": ["switch"],
+      "searchQuery": "Nintendo Switch OLED",
+      "mustInclude": ["switch", "oled"],
       "minPrice": 200,
       "maxPrice": 500,
       "listings": [
@@ -49,7 +49,7 @@
       "productId": "ipad-10",
       "productName": "Apple iPad 10th Generation 64GB",
       "searchQuery": "Apple iPad 10th generation 64GB Wi-Fi",
-      "mustInclude": ["ipad"],
+      "mustInclude": ["ipad", "10"],
       "minPrice": 200,
       "maxPrice": 500,
       "listings": [
@@ -59,6 +59,67 @@
         { "retailer": "Amazon.com", "condition": "new" },
         { "retailer": "Back Market", "condition": "refurbished" }
       ]
-    }
+    },
+    {
+  "productId": "dyson-airwrap-origin",
+  "productName": "Dyson Airwrap Origin Multi-Styler and Dryer",
+  "searchQuery": "Dyson Airwrap Origin",
+  "mustInclude": ["airwrap origin"],
+  "minPrice": 180,
+  "maxPrice": 600,
+  "listings": [
+    { "retailer": "Dyson Official", "condition": "new" },
+    { "retailer": "Dyson Official", "condition": "refurbished" },
+    { "retailer": "Best Buy", "condition": "new" },
+    { "retailer": "eBay", "condition": "used" }
+  ]
+},
+{
+  "productId": "dyson-v15-detect",
+  "productName": "Dyson V15 Detect Cordless Vacuum",
+  "searchQuery": "Dyson V15 Detect",
+  "mustInclude": ["v15 detect"],
+  "mustExclude": ["submarine", "total clean", "dok", "v15s", "detect+", "battery", "filter", "attachment"],
+  "minPrice": 300,
+  "maxPrice": 700,
+  "listings": [
+    { "retailer": "Target", "condition": "new" },
+    { "retailer": "Best Buy", "condition": "new" },
+    { "retailer": "Wayfair", "condition": "new" },
+    { "retailer": "Dyson Official", "condition": "refurbished" },
+    { "retailer": "Woot", "condition": "refurbished" }
+  ]
+},
+{
+  "productId": "shark-flexstyle",
+  "productName": "Shark FlexStyle Air Styling & Drying System",
+  "searchQuery": "Shark FlexStyle",
+  "mustInclude": ["flexstyle"],
+  "mustExclude": ["ioncurl", "marilyn", "build your own", "attachment", "brush", "concentrator"],
+  "minPrice": 130,
+  "maxPrice": 260,
+  "listings": [
+    { "retailer": "SharkNinja", "condition": "new" },
+    { "retailer": "Walmart", "condition": "new" },
+    { "retailer": "Ulta", "condition": "new" },
+    { "retailer": "NFM", "condition": "new" },
+    { "retailer": "Nordstrom Rack", "condition": "refurbished" }
+  ]
+},
+{
+  "productId": "bose-qc-ultra-2",
+  "productName": "Bose QuietComfort Ultra Headphones (2nd Gen)",
+  "searchQuery": "Bose QuietComfort Ultra Headphones 2nd Gen",
+  "mustInclude": ["quietcomfort ultra", "headphones", "2nd gen"],
+  "mustExclude": ["earbuds", "bundle", "charger", "ear pads", "power bank"],
+  "minPrice": 250,
+  "maxPrice": 450,
+  "listings": [
+    { "retailer": "Best Buy", "condition": "new" },
+    { "retailer": "Bose", "condition": "new" },
+    { "retailer": "Amazon.com", "condition": "new" },
+    { "retailer": "eBay", "condition": "refurbished" }
+  ]
+}
   ]
 }

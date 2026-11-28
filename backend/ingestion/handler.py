@@ -69,4 +69,6 @@ def lambda_handler(event, context):
     print(json.dumps(summary))  # appears in CloudWatch Logs
     if summary["searches"] == 0 and summary["errors"]:
         raise RuntimeError("Every SerpApi search failed")
+    if summary["recorded"] == 0:
+        raise RuntimeError("No prices recorded this run: check the searches and matching rules")
     return summary

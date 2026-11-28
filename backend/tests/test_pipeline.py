@@ -1,6 +1,8 @@
 """End to end against an in-memory DynamoDB (moto): seed -> ingestion Lambda -> /wishlist API.
-No AWS account or SerpApi searches needed."""
+No AWS account or SerpApi searches needed. Uses its own test catalog, so editing the real
+ingestion/catalog.json never breaks this test."""
 
+import json
 import os
 from datetime import datetime, timedelta, timezone
 
@@ -12,6 +14,18 @@ from moto import mock_aws
 os.environ.update(AWS_REGION="us-east-1", AWS_ACCESS_KEY_ID="test", AWS_SECRET_ACCESS_KEY="test",
                   PRODUCTS_TABLE="bestbuy-products", PRICE_HISTORY_TABLE="bestbuy-price-history",
                   SERPAPI_API_KEY="test-key")
+
+TEST_CATALOG = {"products": [
+    {"productId": "sony-wh1000xm5", "productName": "Sony WH-1000XM5 Wireless Headphones",
+     "searchQuery": "Sony WH-1000XM5", "mustInclude": ["wh-1000xm5"], "minPrice": 150, "maxPrice": 500,
+     "listings": [{"retailer": "Best Buy", "condition": "new"},
+                  {"retailer": "Walmart", "condition": "new"},
+                  {"retailer": "Target", "condition": "new"},
+                  {"retailer": "Back Market", "condition": "refurbished"}]},
+    {"productId": "airpods-pro-2", "productName": "Apple AirPods Pro (2nd Generation)",
+     "searchQuery": "AirPods Pro 2", "mustInclude": ["airpods pro"], "minPrice": 120, "maxPrice": 350,
+     "listings": [{"retailer": "Best Buy", "condition": "new"}]},
+]}
 
 FAKE_RESULTS = [
     {"title": "Sony WH-1000XM5 Wireless Headphones", "source": "Best Buy", "extracted_price": 329.99,
@@ -42,22 +56,24 @@ def aws():
         database._resource = None
 
 
-def test_seed_ingest_and_serve(aws, monkeypatch):
+def test_seed_ingest_and_serve(aws, monkeypatch, tmp_path):
     from api.main import app
     from ingestion import handler
     from scripts.seed_products import load_catalog
 
     database = aws
-    for product in load_catalog():
+    catalog = tmp_path / "catalog.json"
+    catalog.write_text(json.dumps(TEST_CATALOG))
+    for product in load_catalog(catalog):
         database.upsert_product(product)
-    assert len(database.get_products()) == 4
+    assert len(database.get_products()) == 2
 
     calls = []
     monkeypatch.setattr(handler, "fetch_shopping_results",
                         lambda q, key: calls.append(q) or (FAKE_RESULTS if "WH-1000XM5" in q else []))
     summary = handler.lambda_handler({}, None)
 
-    assert summary["searches"] == 4  # one per product, not one per listing
+    assert summary["searches"] == 2  # one per product, not one per listing
     assert summary["recorded"] == 3
     assert "sony-wh1000xm5:target:new" in summary["missed"]  # only a case at Target
 
@@ -88,6 +104,6 @@ def test_seed_ingest_and_serve(aws, monkeypatch):
 
     # Re-seeding must not reset when tracking began.
     started = database.get_product("sony-wh1000xm5")["trackingStartedAt"]
-    for product in load_catalog():
+    for product in load_catalog(catalog):
         database.upsert_product(product)
     assert database.get_product("sony-wh1000xm5")["trackingStartedAt"] == started
