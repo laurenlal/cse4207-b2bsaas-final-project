@@ -824,3 +824,6 @@ a {
     transition: none !important;
   }
 }
+
+.wishlist-manager { margin-top: 2rem; }
+.wishlist-choice { display: flex; align-items: center; gap: .65rem; padding: .5rem 0; cursor: pointer; }

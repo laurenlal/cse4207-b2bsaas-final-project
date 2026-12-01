@@ -9,15 +9,15 @@ import OfferExplorer from "../components/OfferExplorer";
 import Sidebar from "../components/Sidebar";
 import StatsSummary from "../components/StatsSummary";
 import { useAsync } from "../hooks/useAsync";
-import { fetchItem, fetchWishlist } from "../services/api";
+import { fetchItem } from "../services/api";
 
-export default function ItemPage() {
+export default function ItemPage({ personal }) {
   const { productId } = useParams();
   const { search } = useLocation();
   const [params, setParams] = useSearchParams();
   const sortDir = params.get("sort") === "desc" ? "desc" : "asc";
 
-  const wishlist = useAsync(fetchWishlist, "wishlist");
+  const { wishlist } = personal;
   const item = useAsync(fetchItem, productId);
 
   const itemName = item.data?.productName;
