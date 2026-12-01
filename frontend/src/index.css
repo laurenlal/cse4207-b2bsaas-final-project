@@ -475,11 +475,87 @@ a {
 
 /* ---------- Offers ---------- */
 
+.retailer-comparison {
+  display: grid;
+  gap: 1rem;
+}
+
+.comparison-heading,
+.offers-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 0.75rem 1.5rem;
+}
+
+.comparison-heading .section-title,
+.offers-heading .section-title {
+  margin-bottom: 0.35rem;
+}
+
+.comparison-heading p,
+.offers-heading p {
+  max-width: 46rem;
+}
+
+.comparison-benchmark {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+.comparison-benchmark strong {
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+}
+
+.comparison-card {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0.55rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.comparison-retailer {
+  font-weight: 700;
+}
+
+.comparison-difference {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.comparison-difference.tone-good {
+  color: var(--good);
+}
+
+.comparison-link {
+  font-size: 0.85rem;
+}
+
 .offers {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 1.25rem 1.25rem 0.5rem;
+}
+
+.offers-heading {
+  align-items: center;
+  padding-bottom: 1rem;
 }
 
 .controls {
@@ -494,6 +570,13 @@ a {
 .control-group {
   display: grid;
   gap: 0.4rem;
+}
+
+.filter-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .control-label {
@@ -564,6 +647,12 @@ a {
 
 .clear {
   align-self: center;
+}
+
+.offer-count {
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding-top: 0.75rem;
 }
 
 .empty {
@@ -711,6 +800,22 @@ a {
 
   .stat-row dd {
     font-size: 1.3rem;
+  }
+
+  .offers {
+    padding: 1rem 0.9rem 0.5rem;
+  }
+
+  .controls {
+    gap: 1rem;
+  }
+
+  .offer {
+    gap: 0.75rem;
+  }
+
+  .offer .button {
+    white-space: normal;
   }
 }
 
