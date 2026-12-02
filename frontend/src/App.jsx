@@ -14,7 +14,7 @@ export default function App() {
       <header className="app-header">
         <Link to="/" className="brand">
           <span className="brand-tag" aria-hidden="true" />
-          Best2Buy
+          <span>best<span className="brand-number">2</span>buy</span>
         </Link>
         <nav className="app-nav" aria-label="Main navigation">
           <NavLink to="/" end>Wishlist</NavLink>

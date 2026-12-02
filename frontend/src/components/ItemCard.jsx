@@ -17,6 +17,7 @@ export default function ItemCard({ item, action }) {
             at {item.lowestRetailer}, {item.offerCount} offers
           </span>
         </span>
+        <span className="card-detail-link">Compare prices <span aria-hidden="true">→</span></span>
         {item.hasPriceDrop && (
           <span className="drop-badge">
             Price dropped {item.bestDropPercent}%

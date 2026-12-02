@@ -13,7 +13,8 @@ export default function ExplorePage({ catalog, personal }) {
 
   return (
     <main className="page">
-      <h1 className="page-title">Explore products</h1>
+      <p className="eyebrow">02 / PRODUCT DISCOVERY</p>
+      <h1 className="page-title">Explore products<span className="signal-period">.</span></h1>
       <p className="muted">Browse tracked products with current prices and customize your wishlist.</p>
       {storageError && <p role="alert">Changes are saved for this session only.</p>}
       {catalog.status === "loading" && <p className="muted">Loading products...</p>}
