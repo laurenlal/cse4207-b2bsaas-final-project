@@ -10,7 +10,19 @@ Parameters:
     Default: /best2buy/serpapi-api-key
     Description: SSM SecureString holding the SerpApi key (create it with aws ssm put-parameter first)
 
+  EnablePriceAlerts:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Enable shared SNS price-drop notifications
+
+Conditions:
+  PriceAlertsEnabled: !Equals [!Ref EnablePriceAlerts, "true"]
+
 Resources:
+  PriceAlertTopic:
+    Type: AWS::SNS::Topic
+
   ProductsTable:
     Type: AWS::DynamoDB::Table
     Properties:
@@ -52,11 +64,16 @@ Resources:
           PRODUCTS_TABLE: !Ref ProductsTable
           PRICE_HISTORY_TABLE: !Ref PriceHistoryTable
           SERPAPI_KEY_PARAMETER: !Ref SerpApiKeyParameterName
+          PRICE_ALERT_TOPIC_ARN: !If [PriceAlertsEnabled, !Ref PriceAlertTopic, ""]
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref ProductsTable
         - DynamoDBCrudPolicy:
             TableName: !Ref PriceHistoryTable
+        - Statement:
+            - Effect: Allow
+              Action: sns:Publish
+              Resource: !Ref PriceAlertTopic
         - SSMParameterReadPolicy:
             ParameterName: best2buy/serpapi-api-key
       EventInvokeConfig:
@@ -76,3 +93,7 @@ Outputs:
     Value: !Ref ProductsTable
   PriceHistoryTableName:
     Value: !Ref PriceHistoryTable
+
+  PriceAlertTopicArn:
+    Description: Subscribe confirmed email recipients to this topic
+    Value: !Ref PriceAlertTopic

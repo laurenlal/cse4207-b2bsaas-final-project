@@ -119,3 +119,12 @@ def get_observations(listing_id, since_iso):
 
 def get_history(listing_ids, since_iso):
     return {lid: get_observations(lid, since_iso) for lid in listing_ids}
+
+
+def get_latest_observation(listing_id):
+    """Read the newest stored price, including a same-run observation on replay."""
+    resp = history_table().query(
+        KeyConditionExpression=Key("listingId").eq(listing_id),
+        ScanIndexForward=False, Limit=1, ConsistentRead=True,
+    )
+    return _plain(resp["Items"][0]) if resp["Items"] else None
