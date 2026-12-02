@@ -2,9 +2,9 @@ import { Link } from "react-router-dom";
 import PriceTag from "./PriceTag";
 import ProductImage from "./ProductImage";
 
-export default function ItemCard({ item }) {
+export default function ItemCard({ item, action }) {
   return (
-    <li>
+    <li className={action ? "explore-card" : undefined}>
       <Link
         to={`/item/${item.productId}`}
         className={`item-card${item.hasPriceDrop ? " has-drop" : ""}`}
@@ -23,6 +23,7 @@ export default function ItemCard({ item }) {
           </span>
         )}
       </Link>
+      {action}
     </li>
   );
 }

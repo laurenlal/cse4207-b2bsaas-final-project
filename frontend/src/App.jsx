@@ -1,4 +1,5 @@
-import { Link, Route, Routes } from "react-router-dom";
+import { Link, NavLink, Route, Routes } from "react-router-dom";
+import ExplorePage from "./pages/ExplorePage";
 import HomePage from "./pages/HomePage";
 import ItemPage from "./pages/ItemPage";
 import { useAsync } from "./hooks/useAsync";
@@ -15,10 +16,15 @@ export default function App() {
           <span className="brand-tag" aria-hidden="true" />
           Best2Buy
         </Link>
+        <nav className="app-nav" aria-label="Main navigation">
+          <NavLink to="/" end>Wishlist</NavLink>
+          <NavLink to="/explore">Explore</NavLink>
+        </nav>
       </header>
 
       <Routes>
-        <Route path="/" element={<HomePage catalog={catalog} personal={personal} />} />
+        <Route path="/" element={<HomePage personal={personal} />} />
+        <Route path="/explore" element={<ExplorePage catalog={catalog} personal={personal} />} />
         <Route path="/item/:productId" element={<ItemPage personal={personal} />} />
         <Route
           path="*"

@@ -825,5 +825,21 @@ a {
   }
 }
 
-.wishlist-manager { margin-top: 2rem; }
-.wishlist-choice { display: flex; align-items: center; gap: .65rem; padding: .5rem 0; cursor: pointer; }
+/* ---------- Catalog navigation and browsing ---------- */
+.app-header { gap: 1.5rem; justify-content: space-between; }
+.app-nav { display: flex; align-items: center; gap: 1rem; }
+.app-nav a { text-decoration: none; font-weight: 600; padding: .35rem 0; }
+.app-nav a[aria-current="page"] { border-bottom: 2px solid var(--tag); }
+.page-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; }
+.explore-controls { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.5rem 0 1rem; }
+.explore-controls label { display: grid; gap: .3rem; font-weight: 600; }
+.explore-controls input, .explore-controls select { font: inherit; padding: .55rem; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); max-width: 100%; }
+.explore-search { flex: 1 1 16rem; min-width: 0; }
+.explore-count { margin-bottom: 1rem; }
+.explore-card { display: flex; flex-direction: column; gap: .5rem; }
+.explore-card .item-card { flex: 1; height: auto; }
+.wishlist-toggle { font: inherit; font-weight: 600; padding: .65rem; border: 1px solid var(--ink); border-radius: 4px; background: var(--ink); color: white; cursor: pointer; }
+.wishlist-toggle[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
+@media (max-width: 32rem) {
+  .app-header { height: auto; min-height: 3.5rem; flex-wrap: wrap; gap: .4rem 1rem; padding: .6rem 1rem; }
+}
