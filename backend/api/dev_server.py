@@ -122,8 +122,11 @@ def _stats(prices):
 
 
 def _offer(product, retailer, condition):
-    prices = [row["price"] for row in _history(product, retailer, condition)]
+    rows = _history(product, retailer, condition)
+    prices = [row["price"] for row in rows]
     current, previous = prices[-1], prices[-2]
+    last_change = next(({"price": r["price"], "at": r["timestamp"]}
+                        for r in reversed(rows[:-1]) if r["price"] != current), None)
     drop_percent = round((previous - current) / previous * 100, 1)
     return {
         "listingId": _listing_id(product["productId"], retailer, condition),
@@ -133,6 +136,7 @@ def _offer(product, retailer, condition):
         "url": f"https://example.com/mock/{_slug(retailer)}/{product['productId']}",
         "stats": _stats(prices),  # this listing's own range over the tracking window
         "change": {"previousPrice": previous, "dropPercent": drop_percent},
+        "lastChange": last_change,
         "isDrop": current <= previous * (1 - DROP_THRESHOLD),
     }
 

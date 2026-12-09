@@ -1014,3 +1014,9 @@ body { background: radial-gradient(ellipse at 80% 0%, #182b57 0, transparent 42r
   .price-inputs { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { .item-card:hover { transform: none; } }
+
+.was-price { color: var(--muted); font-size: 0.85rem; }
+.was-price del { text-decoration-thickness: 1.5px; }
+
+.stat-scope { margin: -0.25rem 0 0.75rem; font-size: 0.85rem; }
+.range-legend { margin: 0.35rem 0 0; font-size: 0.78rem; }

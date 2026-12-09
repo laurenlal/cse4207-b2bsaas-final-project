@@ -62,11 +62,15 @@ export function rangePosition({ low, high }, price) {
 
 // Plain-language description of a price relative to its range.
 export function describePosition(stats, price) {
+  // One flat price so far: "At its low" would be misleading.
+  if (stats.high <= stats.low) return { text: "No price change yet", tone: "neutral" };
   if (price <= stats.low) return { text: "At its low", tone: "good" };
 
   const position = rangePosition(stats, price);
   if (position < 0.25) return { text: "Near its low", tone: "good" };
   if (position > 0.75) return { text: "Near its high", tone: "high" };
+  // Within a cent of the median counts as at it, so an exact tie isn't called "above".
+  if (Math.abs(price - stats.median) < 0.01) return { text: "At its median", tone: "neutral" };
   if (price < stats.median) return { text: "Below its median", tone: "good" };
   return { text: "Above its median", tone: "neutral" };
 }

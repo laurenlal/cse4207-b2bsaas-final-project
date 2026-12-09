@@ -30,3 +30,6 @@ build/
 
 # Local dev cache of SerpApi responses
 backend/.cache/
+# Local run output and files saved by Claude
+out.json
+Claude outputs/

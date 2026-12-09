@@ -14,8 +14,7 @@ from datetime import datetime, timedelta, timezone
 WINDOW_DAYS = 30
 DROP_THRESHOLD = 0.05  # a drop of 5% or more versus the previous observation
 # Hide an offer whose newest price is older than this (2 missed daily runs + slack).
-STALE_AFTER_HOURS = 60
-
+STALE_AFTER_HOURS = 24 * 30   # demo: show last known price within the 30-day window
 
 def parse_ts(value):
     """Parse an ISO-8601 timestamp, treating a missing timezone as UTC."""
@@ -55,6 +54,18 @@ def tracking_days(started_at, now=None):
     return min(max(math.ceil(elapsed), 1), WINDOW_DAYS)
 
 
+def last_change(rows):
+    """The newest earlier price that differs from the current one, with when it was seen.
+
+    rows: observations sorted oldest first. None if the price has never changed.
+    """
+    current = float(rows[-1]["price"])
+    for o in reversed(rows[:-1]):
+        if float(o["price"]) != current:
+            return {"price": float(o["price"]), "at": o["timestamp"]}
+    return None
+
+
 def build_offer(listing, observations):
     """One retailer offer, or None if the listing has no observations in the window.
 
@@ -75,9 +86,11 @@ def build_offer(listing, observations):
         "retailer": listing["retailer"],
         "condition": listing["condition"],
         "price": current,
-        "url": rows[-1].get("url") or listing.get("url"),
+        # Newest row that has a link: backfilled or link-less rows must not hide it.
+        "url": next((o["url"] for o in reversed(rows) if o.get("url")), None) or listing.get("url"),
         "stats": summarize(prices),
         "change": change,
+        "lastChange": last_change(rows),
         "isDrop": is_drop,
     }
 

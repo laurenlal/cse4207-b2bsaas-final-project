@@ -2,8 +2,4 @@ boto3
 requests
 fastapi
 uvicorn
-requests
 python-dotenv
-pytest
-moto[dynamodb,ssm]
-httpx

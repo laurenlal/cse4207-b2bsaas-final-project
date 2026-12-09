@@ -42,6 +42,9 @@ export default function StatsSummary({ item }) {
 
         <div className="summary-stats">
           <h2 className="summary-window">{windowLabel}</h2>
+          <p className="muted stat-scope">
+            Every new-condition price recorded, across all retailers
+          </p>
           <dl className="stat-row">
             <div>
               <dt>Low</dt>
@@ -60,6 +63,7 @@ export default function StatsSummary({ item }) {
             stats={stats}
             price={stats.currentLowest.price}
             windowLabel={windowLabel}
+            legend="Dot: today's lowest new price. Line: median of all new prices."
             size="lg"
           />
         </div>

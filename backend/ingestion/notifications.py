@@ -1,5 +1,6 @@
 """Optional shared SNS digest. No network access until publish_digest is called."""
 import boto3
+from requests.utils import requote_uri
 from decimal import Decimal, InvalidOperation
 from shared.analytics import DROP_THRESHOLD
 
@@ -33,7 +34,9 @@ def publish_digest(topic, alerts, now):
         lines.extend([
             f"{a['product']} | {a['retailer']} | {a['condition']}",
             f"${a['old']:.2f} -> ${a['new']:.2f} ({a['drop']:.1f}% drop)",
-            f"Potential savings: ${a['old'] - a['new']:.2f}", a['url'], '',
+            f"Potential savings: ${a['old'] - a['new']:.2f}",
+            # Email apps cut a link at the first space, so encode it.
+            requote_uri(a['url']), '',
         ])
     message = '\n'.join(lines)
     # SNS message size limit is 256 KiB. Keep one digest even for large catalogs.

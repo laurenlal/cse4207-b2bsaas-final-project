@@ -13,3 +13,11 @@ export function formatWindow(trackingDays) {
   const unit = trackingDays === 1 ? "day" : "days";
   return `Since tracking began (${trackingDays} ${unit})`;
 }
+
+const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+
+// "Nov 25" from an ISO timestamp, in the viewer's time zone.
+export function formatShortDate(iso) {
+  return shortDate.format(new Date(iso));
+}
+

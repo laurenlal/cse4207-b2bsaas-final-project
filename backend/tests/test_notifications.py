@@ -46,3 +46,13 @@ def test_ingestion(monkeypatch, enabled, fail):
     assert bool(result['notificationErrors']) == fail
     assert publish.call_count == int(enabled)
     assert db.get_latest_observation.call_count == int(enabled)
+
+
+def test_digest_link_has_no_raw_spaces(monkeypatch):
+    client = Mock()
+    monkeypatch.setattr(notifications.boto3, 'client', lambda service: client)
+    url = 'https://www.google.com/search?q=Nintendo Switch OLED&prds=a:1|b:2'
+    alert = notifications.build_alert(PRODUCT, LISTING, {'extracted_price': 90, 'product_link': url}, OLD, NOW)
+    notifications.publish_digest('topic', [alert], NOW)
+    message = client.publish.call_args.kwargs['Message']
+    assert 'q=Nintendo%20Switch%20OLED&prds=a:1%7Cb:2' in message

@@ -1,3 +1,4 @@
+import os
 from datetime import datetime, timezone
 
 from fastapi import FastAPI, HTTPException, Query
@@ -11,7 +12,12 @@ app = FastAPI(title="Best2Buy API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    # Comma-separated list. In AWS the template sets it to the CloudFront URL (plus localhost).
+    allow_origins=[
+        o.strip()
+        for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",")
+        if o.strip()
+    ],
     allow_credentials=False,
     allow_methods=["GET"],
     allow_headers=["*"],

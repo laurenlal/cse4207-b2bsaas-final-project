@@ -5,7 +5,7 @@ import {
   compareRetailers,
   parsePrice,
 } from "../lib/offers";
-import { formatPrice, formatWindow } from "../lib/format";
+import { formatPrice, formatWindow, formatShortDate } from "../lib/format";
 import PriceTag from "./PriceTag";
 import RangeBar from "./RangeBar";
 
@@ -39,11 +39,11 @@ function FilterButtons({ label, options, selected, onToggle, onClear }) {
 }
 
 function differenceLabel(difference) {
-  if (difference === 0) return "At the retailer median";
+  if (difference === 0) return "At today's median";
   const amount = formatPrice(Math.abs(difference));
   return difference < 0
-    ? `${amount} below retailer median`
-    : `${amount} above retailer median`;
+    ? `${amount} below today's median`
+    : `${amount} above today's median`;
 }
 
 export default function OfferExplorer({ item, sortDir, onSortChange }) {
@@ -105,13 +105,14 @@ export default function OfferExplorer({ item, sortDir, onSortChange }) {
               Compare retailers
             </h2>
             <p className="muted">
-              Each retailer is represented by its lowest current new offer.
-              Refurbished and used prices are excluded from this benchmark.
+              Each retailer is represented by its lowest current new offer, and
+              the median is taken across those prices only. Refurbished and used
+              prices are excluded.
             </p>
           </div>
           {comparison.benchmark !== null && (
             <p className="comparison-benchmark">
-              Retailer median{" "}
+              Median of today&apos;s prices{" "}
               <strong>{formatPrice(comparison.benchmark)}</strong>
             </p>
           )}
@@ -153,7 +154,8 @@ export default function OfferExplorer({ item, sortDir, onSortChange }) {
               All retailer offers
             </h2>
             <p className="muted">
-              Current prices and history {windowLabel.toLowerCase()}.
+              Current prices. Each bar shows that offer&apos;s own price range{" "}
+              {windowLabel.toLowerCase()}.
             </p>
           </div>
           <button
@@ -255,6 +257,12 @@ export default function OfferExplorer({ item, sortDir, onSortChange }) {
                 </div>
                 <div className="offer-price">
                   <PriceTag price={offer.price} />
+                  {offer.lastChange && (
+                    <span className="was-price">
+                      Was <del>{formatPrice(offer.lastChange.price)}</del> on{" "}
+                      {formatShortDate(offer.lastChange.at)}
+                    </span>
+                  )}
                   {offer.isDrop && (
                     <span className="drop-badge">
                       Down {offer.change.dropPercent}% from{" "}
@@ -266,6 +274,7 @@ export default function OfferExplorer({ item, sortDir, onSortChange }) {
                   stats={offer.stats}
                   price={offer.price}
                   windowLabel={windowLabel}
+                  legend={`Dot: today's price. Line: ${offer.retailer}'s own median.`}
                 />
                 {offer.url ? (
                   <a

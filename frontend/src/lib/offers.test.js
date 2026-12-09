@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applyOfferView, compareRetailers } from "./offers.js";
+import { applyOfferView, compareRetailers, describePosition } from "./offers.js";
 
 const offers = [
   { retailer: "Target", condition: "new", price: 110, listingId: "target-1" },
@@ -59,4 +59,18 @@ test("offer filters combine retailer, condition, and price bounds before sorting
     result.map(({ listingId }) => listingId),
     ["target-1", "target-2"],
   );
+});
+
+test("a price that has never changed is not described as its low", () => {
+  const flat = { low: 599.99, median: 599.99, high: 599.99 };
+  assert.deepEqual(describePosition(flat, 599.99), { text: "No price change yet", tone: "neutral" });
+  const moving = { low: 500, median: 550, high: 600 };
+  assert.equal(describePosition(moving, 500).text, "At its low");
+});
+
+test("a price equal to the median is described as at its median", () => {
+  const stats = { low: 249.99, median: 298, high: 398 };
+  assert.equal(describePosition(stats, 298).text, "At its median");
+  assert.equal(describePosition(stats, 290).text, "Below its median");
+  assert.equal(describePosition(stats, 320).text, "Above its median");
 });

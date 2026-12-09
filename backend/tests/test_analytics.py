@@ -140,3 +140,19 @@ def test_matches_mock_server_exactly(product):
     }, history, now)
 
     assert real == dev_server._item(product)
+
+
+def test_offer_last_change_skips_repeated_prices():
+    rows = [obs(72, 120.0), obs(48, 100.0), obs(24, 90.0), obs(1, 90.0)]
+    offer = analytics.build_offer(LISTING, rows)
+    assert offer["lastChange"] == {"price": 100.0, "at": rows[1]["timestamp"]}
+
+
+def test_offer_last_change_is_none_when_price_never_changed():
+    offer = analytics.build_offer(LISTING, [obs(48, 75.0), obs(1, 75.0)])
+    assert offer["lastChange"] is None
+
+
+def test_offer_url_skips_newer_rows_without_a_link():
+    rows = [obs(48, 100.0, "https://real"), obs(1, 95.0)]
+    assert analytics.build_offer(LISTING, rows)["url"] == "https://real"
