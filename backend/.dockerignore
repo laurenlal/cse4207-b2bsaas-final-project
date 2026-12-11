@@ -1,0 +1,14 @@
+# Keep secrets, local caches and dev files out of the images.
+.env
+.env.*
+.venv/
+venv/
+.cache/
+.pytest_cache/
+**/__pycache__/
+*.pyc
+tests/
+scripts/
+out.json
+Dockerfile
+.dockerignore

@@ -1,0 +1,213 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Best2Buy wishlist price tracking, fully serverless, Lambdas packaged as Docker images.
+  EventBridge Scheduler (daily) -> Ingestion Lambda (image) -> SerpApi -> DynamoDB.
+  React (S3 + CloudFront) -> API Gateway HTTP API -> API Lambda (FastAPI image) -> DynamoDB.
+
+Parameters:
+  SerpApiKeyParameterName:
+    Type: String
+    Default: /best2buy/serpapi-api-key
+    Description: SSM SecureString holding the SerpApi key (create it with aws ssm put-parameter first)
+
+  EnablePriceAlerts:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Enable shared SNS price-drop notifications
+
+Conditions:
+  PriceAlertsEnabled: !Equals [!Ref EnablePriceAlerts, "true"]
+
+Globals:
+  Function:
+    Architectures: [arm64] # images are built natively on Apple Silicon
+    Tracing: PassThrough
+
+Resources:
+  # ---------------- Data ----------------
+  PriceAlertTopic:
+    Type: AWS::SNS::Topic
+
+  ProductsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: bestbuy-products
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: productId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: productId
+          KeyType: HASH
+
+  PriceHistoryTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: bestbuy-price-history
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: listingId
+          AttributeType: S
+        - AttributeName: timestamp
+          AttributeType: S
+      KeySchema:
+        - AttributeName: listingId
+          KeyType: HASH
+        - AttributeName: timestamp
+          KeyType: RANGE
+
+  # ---------------- Daily ingestion (Docker image) ----------------
+  IngestionFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Timeout: 120
+      MemorySize: 256
+      Environment:
+        Variables:
+          PRODUCTS_TABLE: !Ref ProductsTable
+          PRICE_HISTORY_TABLE: !Ref PriceHistoryTable
+          SERPAPI_KEY_PARAMETER: !Ref SerpApiKeyParameterName
+          PRICE_ALERT_TOPIC_ARN: !If [PriceAlertsEnabled, !Ref PriceAlertTopic, ""]
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ProductsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref PriceHistoryTable
+        - Statement:
+            - Effect: Allow
+              Action: sns:Publish
+              Resource: !Ref PriceAlertTopic
+        - SSMParameterReadPolicy:
+            ParameterName: best2buy/serpapi-api-key
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0 # a failed run doesn't retry and spend more searches
+      Events:
+        Daily:
+          Type: ScheduleV2 # EventBridge Scheduler
+          Properties:
+            ScheduleExpression: cron(0 9 * * ? *)
+            ScheduleExpressionTimezone: America/Chicago
+    Metadata:
+      Dockerfile: Dockerfile
+      DockerContext: ../backend
+      DockerBuildTarget: ingestion
+      DockerTag: ingestion
+
+  # ---------------- Read API (Docker image, FastAPI + Lambda Web Adapter) ----------------
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Timeout: 29 # API Gateway's own limit is 30 s
+      MemorySize: 512
+      Environment:
+        Variables:
+          PRODUCTS_TABLE: !Ref ProductsTable
+          PRICE_HISTORY_TABLE: !Ref PriceHistoryTable
+          SERPAPI_KEY_PARAMETER: !Ref SerpApiKeyParameterName
+          ALLOWED_ORIGINS: !Sub "https://${FrontendDistribution.DomainName},http://localhost:5173"
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref ProductsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref PriceHistoryTable
+        - SSMParameterReadPolicy:
+            ParameterName: best2buy/serpapi-api-key
+      Events:
+        Http:
+          Type: HttpApi # $default route: every path and method goes to FastAPI (which also answers CORS)
+    Metadata:
+      Dockerfile: Dockerfile
+      DockerContext: ../backend
+      DockerBuildTarget: api
+      DockerTag: api
+
+  # ---------------- Frontend: private S3 bucket behind CloudFront ----------------
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  FrontendOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-frontend-oac"
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  FrontendDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Best2Buy React frontend
+        DefaultRootObject: index.html
+        HttpVersion: http2
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: s3-frontend
+            DomainName: !GetAtt FrontendBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt FrontendOriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: s3-frontend
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # AWS managed CachingOptimized
+        # React Router (BrowserRouter): send unknown paths like /item/abc to index.html
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+          - ErrorCode: 404
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub "${FrontendBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${FrontendDistribution}"
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for the React app (VITE_API_BASE_URL)
+    Value: !Sub "https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  FrontendUrl:
+    Description: Open this in a browser
+    Value: !Sub "https://${FrontendDistribution.DomainName}"
+  FrontendBucketName:
+    Value: !Ref FrontendBucket
+  FrontendDistributionId:
+    Value: !Ref FrontendDistribution
+  IngestionFunctionName:
+    Description: Use with aws lambda invoke --function-name
+    Value: !Ref IngestionFunction
+  ApiFunctionName:
+    Value: !Ref ApiFunction
+  ProductsTableName:
+    Value: !Ref ProductsTable
+  PriceHistoryTableName:
+    Value: !Ref PriceHistoryTable
+  PriceAlertTopicArn:
+    Description: Subscribe confirmed email recipients to this topic
+    Value: !Ref PriceAlertTopic

@@ -2,7 +2,7 @@ import { formatPrice } from "../lib/format";
 import { describePosition, rangePosition } from "../lib/offers";
 
 // A track from the low to the high price, a tick at the median, and a dot for today's price.
-export default function RangeBar({ stats, price, windowLabel, size = "sm" }) {
+export default function RangeBar({ stats, price, windowLabel, legend, size = "sm" }) {
   const dot = rangePosition(stats, price) * 100;
   const median = rangePosition(stats, stats.median) * 100;
   const { text, tone } = describePosition(stats, price);
@@ -25,6 +25,7 @@ export default function RangeBar({ stats, price, windowLabel, size = "sm" }) {
         <span className={`range-caption tone-${tone}`}>{text}</span>
         <span>{formatPrice(stats.high)}</span>
       </div>
+      {legend && <p className="range-legend muted">{legend}</p>}
     </div>
   );
 }

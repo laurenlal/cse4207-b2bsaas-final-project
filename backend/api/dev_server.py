@@ -37,7 +37,7 @@ app.add_middleware(
 
 LATENCY_MS = int(os.getenv("MOCK_LATENCY_MS", "300"))  # simulate network delay
 TRACKING_DAYS = min(max(int(os.getenv("MOCK_TRACKING_DAYS", "30")), 1), 30)
-INTERVAL_HOURS = 12  # matches the planned EventBridge schedule
+INTERVAL_HOURS = 24  # matches the planned EventBridge schedule
 DROP_THRESHOLD = 0.05  # a drop of 5% or more versus the previous observation
 
 # Used products are cheaper than new ones, so scale the base price by condition.
@@ -122,8 +122,11 @@ def _stats(prices):
 
 
 def _offer(product, retailer, condition):
-    prices = [row["price"] for row in _history(product, retailer, condition)]
+    rows = _history(product, retailer, condition)
+    prices = [row["price"] for row in rows]
     current, previous = prices[-1], prices[-2]
+    last_change = next(({"price": r["price"], "at": r["timestamp"]}
+                        for r in reversed(rows[:-1]) if r["price"] != current), None)
     drop_percent = round((previous - current) / previous * 100, 1)
     return {
         "listingId": _listing_id(product["productId"], retailer, condition),
@@ -133,6 +136,7 @@ def _offer(product, retailer, condition):
         "url": f"https://example.com/mock/{_slug(retailer)}/{product['productId']}",
         "stats": _stats(prices),  # this listing's own range over the tracking window
         "change": {"previousPrice": previous, "dropPercent": drop_percent},
+        "lastChange": last_change,
         "isDrop": current <= previous * (1 - DROP_THRESHOLD),
     }
 
